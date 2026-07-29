@@ -65,3 +65,6 @@ yarn-error.log*
 
 # RSpec
 /backend/.rspec_status
+
+# Ruby gems installed inside the bind-mounted folder
+backend/vendor/bundle/
