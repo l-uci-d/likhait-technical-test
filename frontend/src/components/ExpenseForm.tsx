@@ -4,6 +4,7 @@
 
 import React from "react";
 import { ExpenseFormData } from "../types";
+import { formatDate } from "../utils/expenseUtils";
 import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
@@ -85,6 +86,7 @@ export function ExpenseForm({
         value={formData.date}
         onChange={(e) => handleChange("date", e.target.value)}
         error={errors.date}
+        max={formatDate(new Date())}
         fullWidth
         required
       />
