@@ -4,9 +4,21 @@ RSpec.describe "Api::Expenses", type: :request do
   let!(:food_category) { Category.create!(name: "Food") }
   let!(:transport_category) { Category.create!(name: "Transport") }
 
+  # Create record with recent date and record with earlier date to verify sorting uses `date`, not `created_at`
   describe "GET /api/expenses" do
-  let!(:expense1) { Expense.create!(description: "Lunch", amount: 100.00, category: food_category, date: Date.today) }
-  let!(:expense2) { Expense.create!(description: "Taxi", amount: 50.00, category: transport_category, date: Date.today) }
+  let!(:newer_expense) { 
+    Expense.create!(description: "Lunch", 
+      amount: 100.00, 
+      category: food_category, 
+      date: Date.new(2026, 7, 30), 
+      created_at: 2.days.ago) }
+
+  let!(:older_expense) { 
+    Expense.create!(description: "Taxi", 
+      amount: 50.00, 
+      category: transport_category, 
+      date: Date.new(2026, 7, 20),
+      created_at: Time.current) }
 
     it "returns all expenses with category information" do
       get "/api/expenses"
@@ -16,12 +28,12 @@ RSpec.describe "Api::Expenses", type: :request do
       expect(json.length).to eq(2)
     end
 
-    it "returns expenses in descending order by created_at" do
+    it "returns expenses in descending order by expense date" do
       get "/api/expenses"
 
       json = JSON.parse(response.body)
-      expect(json.first["id"]).to eq(expense2.id)
-      expect(json.last["id"]).to eq(expense1.id)
+      expect(json.first["id"]).to eq(newer_expense.id)
+      expect(json.last["id"]).to eq(older_expense.id)
     end
   end
 
@@ -46,7 +58,7 @@ RSpec.describe "Api::Expenses", type: :request do
         expect(response).to have_http_status(:created)
         json = JSON.parse(response.body)
         expect(json["description"]).to eq("Team Lunch")
-        expect(json["amount"]).to eq("150.5")
+        expect(json["amount"]).to eq(150.5)
       end
     end
 
